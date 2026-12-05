@@ -6,12 +6,11 @@ I built it as my first Gen AI project. It was tested on a WordPress guide, but i
 
 ## How it works
 
-```
 PDF -> extract text -> split into chunks -> embeddings -> Chroma vector database   (built once)
 
 Question -> embedding -> top-K closest chunks -> prompt ("answer ONLY from this context")
          -> LLM (Groq) -> answer + the source chunks it used
-```
+
 
 | Step | Tool |
 |---|---|
@@ -37,16 +36,18 @@ Question -> embedding -> top-K closest chunks -> prompt ("answer ONLY from this 
 1. Clone the repository and open the folder.
 2. Create and activate a virtual environment:
 
-```powershell
+powershell
+
 python -m venv venv
 .\venv\Scripts\Activate.ps1
-```
+
 
 3. Install the packages:
 
-```powershell
+powershell
+
 python -m pip install -r requirements.txt
-```
+
 
 4. Get a free API key from https://console.groq.com/keys
 5. Create a file named `.env` in the project folder with one line:
@@ -131,3 +132,38 @@ db/               the saved vector database (not committed)
 ## Tech used
 
 Python, pypdf, sentence-transformers, ChromaDB, Groq API (OpenAI-compatible), python-dotenv
+
+
+## Run as an API
+
+python -m uvicorn api:api --reload
+
+- GET /health returns the service status
+- POST /ask takes {"question": "..."} and returns the answer and source previews
+- Open http://127.0.0.1:8000/docs to test it in the browser
+
+
+### Example request
+
+`POST /ask`
+
+```json
+{
+  "question": "What is a page builder?"
+}
+```
+
+### Example response
+
+```json
+{
+  "answer": "A page builder is a visual page builder plugin that lets you create and edit pages using widgets, containers, responsive controls and templates.",
+  "sources": [
+    "\nClassic themes and block themes\n  Classic themes commonly use PHP template files, the Customizer, menus and widgets.\n Block themes use block templates and the Site Editor for areas such as headers, ",
+    "rectly because updates can overwrite changes.\n6. Page builders and Elementor\nElementor is a visual page builder plugin. It provides widgets, containers, responsive controls and templates.\nElementor Pr",
+    " and content\nPosts vs pages\nPosts are time-based entries, commonly used for blogs and news. They can use categories and tags. Pages are\ntypically evergreen content such as About, Contact, Services and",
+    "and permissions.\nTools\nImport/export and site-health utilities.\nSettings\nGeneral, writing, reading, discussion, media, permalinks and privacy.\nSettings worth checking\n General: site title, tagline, s",
+    "he editor.\n Use Theme Builder templates carefully for headers, footers, single posts and archives.\nTroubleshooting Elementor\n If the editor fails, check plugin/theme conflicts, PHP memory, browser c"
+  ]
+}
+```
